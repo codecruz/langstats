@@ -47,7 +47,7 @@ Other                           ▓░░░░░░░░░░░░░░░
 **1. Instala el plugin.** En Claude Code:
 
 ```text
-/plugin marketplace add codecruz/claude-plugins
+/plugin marketplace add codecruz/plugins
 /plugin install langstats@codecruz
 ```
 
@@ -537,3 +537,22 @@ Consulta [CONTRIBUTING.es.md](CONTRIBUTING.es.md) · [CHANGELOG.md](CHANGELOG.md
 ## Licencia
 
 [MIT](LICENSE)
+
+## Codex
+
+Instala el plugin desde el catálogo compartido con la CLI de Codex:
+
+```sh
+codex plugin marketplace add codecruz/plugins
+codex plugin add langstats@codecruz
+```
+
+Revisa los hooks del plugin en `/hooks` y usa `$langstats:langstats` para
+configurarlo o consultar las estadísticas. Requiere Python 3.9 o posterior.
+En Windows, los hooks necesitan que `python` esté disponible en PATH.
+
+Codex registra las ediciones realizadas con `apply_patch`. Las lecturas y
+ediciones por terminal quedan fuera de esta cobertura. Los dos agentes
+comparten el directorio de datos (`~/.claude/langstats` o `LANGSTATS_HOME` si
+está definida) y las estadísticas combinan su actividad. Los registros
+locales nuevos identifican el agente de origen.

@@ -523,27 +523,63 @@ def append_line(path: Path, line: str) -> None:
         os.close(fd)
 
 
+def codex_patch_paths(command: Any) -> list[str]:
+    if not isinstance(command, str):
+        return []
+    lines = command.strip().splitlines()
+    if not lines or lines[0] != "*** Begin Patch" or lines[-1] != "*** End Patch":
+        return []
+    prefixes = ("*** Add File: ", "*** Update File: ", "*** Delete File: ", "*** Move to: ")
+    paths = []
+    for line in lines[1:-1]:
+        for prefix in prefixes:
+            if line.startswith(prefix):
+                path = line[len(prefix):].strip()
+                if path:
+                    paths.append(path)
+                break
+    return paths
+
+
+def heartbeat_languages(heartbeat: dict[str, Any]) -> list[str]:
+    languages = heartbeat.get("languages")
+    if isinstance(languages, list) and languages and all(isinstance(item, str) for item in languages):
+        return languages
+    return [heartbeat["lang"]]
+
+
 def build_heartbeat(payload: dict[str, Any], cfg: dict[str, Any], now: float | None = None) -> dict[str, Any] | None:
     tool = payload.get("tool_name")
-    if tool not in TRACKED_TOOLS:
+    if tool not in TRACKED_TOOLS and tool != "apply_patch":
         return None
     if tool == "Read" and not cfg["track_reads"]:
         return None
     tool_input = payload.get("tool_input")
     if not isinstance(tool_input, dict):
         return None
-    path = tool_input.get("file_path") or tool_input.get("notebook_path")
-    if not isinstance(path, str) or not path:
-        return None
+    if tool == "apply_patch":
+        paths = codex_patch_paths(tool_input.get("command"))
+    else:
+        path = tool_input.get("file_path") or tool_input.get("notebook_path")
+        paths = [path] if isinstance(path, str) and path else []
+
     cwd = payload.get("cwd") if isinstance(payload.get("cwd"), str) else os.getcwd()
-    if not os.path.isabs(path):
+    languages = []
+    for path in paths:
         path = os.path.join(cwd, path)
-    if is_ignored(path, cfg["ignore_globs"]) or is_skipped(path, cfg["language_overrides"]):
+        if is_ignored(path, cfg["ignore_globs"]) or is_skipped(path, cfg["language_overrides"]):
+            continue
+        language = detect_language(path, cfg["language_overrides"])
+        if language not in languages:
+            languages.append(language)
+    if not languages:
         return None
     return {
         "v": SCHEMA_VERSION,
         "ts": round(time.time() if now is None else now, 3),
-        "lang": detect_language(path, cfg["language_overrides"]),
+        "lang": languages[0],
+        **({"languages": languages} if len(languages) > 1 else {}),
+        "agent": "codex" if tool == "apply_patch" else "claude-code",
         "project": project_name(cwd),
         "tool": tool,
         "session": str(payload.get("session_id") or "")[:12],
@@ -606,9 +642,13 @@ def aggregate(
     totals: dict[str, float] = {}
     for current, nxt in zip(ordered, ordered[1:]):
         gap = nxt["ts"] - current["ts"]
-        name = current.get(key) or "unknown"
-        if 0 < gap <= limit and current.get("lang") not in excluded:
-            totals[name] = totals.get(name, 0.0) + gap
+        if 0 < gap <= limit:
+            languages = heartbeat_languages(current)
+            share = gap / len(languages)
+            for language in languages:
+                if language not in excluded:
+                    name = language if key == "lang" else current.get(key) or "unknown"
+                    totals[name] = totals.get(name, 0.0) + share
     return totals
 
 
@@ -743,7 +783,10 @@ def daily_totals(heartbeats: list[dict[str, Any]], timeout_minutes: float) -> di
         if 0 < gap <= limit:
             day = dt.date.fromtimestamp(current["ts"]).isoformat()
             langs = days.setdefault(day, {})
-            langs[current["lang"]] = langs.get(current["lang"], 0.0) + gap
+            languages = heartbeat_languages(current)
+            share = gap / len(languages)
+            for language in languages:
+                langs[language] = langs.get(language, 0.0) + share
     return days
 
 

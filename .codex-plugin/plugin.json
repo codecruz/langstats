@@ -1,0 +1,20 @@
+{
+  "name": "langstats",
+  "version": "0.5.0",
+  "description": "Track languages edited by Codex and publish the statistics to your GitHub profile README.",
+  "author": {
+    "name": "codecruz",
+    "url": "https://github.com/codecruz"
+  },
+  "homepage": "https://github.com/codecruz/langstats",
+  "repository": "https://github.com/codecruz/langstats",
+  "license": "MIT",
+  "keywords": [
+    "stats",
+    "readme",
+    "github-profile",
+    "languages"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json"
+}

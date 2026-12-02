@@ -123,3 +123,38 @@ def test_override_records_a_skipped_extension(home, run_hook, write_config):
     write_config(language_overrides={".png": "Images"})
     run_hook(payload(tool="Read", path="/work/app/shot.png"))
     assert [hb["lang"] for hb in heartbeat_lines(home)] == ["Images"]
+
+
+def test_codex_patch_tracks_each_language_without_storing_paths(home, run_hook):
+    patch = "\n".join([
+        "*** Begin Patch",
+        "*** Add File: src/new page.ts",
+        "+export {}",
+        "*** Update File: src/old.py",
+        "*** Move to: src/renamed.py",
+        "@@",
+        "-pass",
+        "+print('hi')",
+        "*** Delete File: node_modules/ignored.js",
+        "*** End Patch",
+    ])
+    assert run_hook(payload(tool="apply_patch", tool_input={"command": patch})) == 0
+    [beat] = heartbeat_lines(home)
+    assert beat["agent"] == "codex"
+    assert beat["write"] is True
+    assert beat["languages"] == ["TypeScript", "Python"]
+    assert "src/" not in json.dumps(beat)
+
+    from langstats import aggregate, daily_totals
+
+    later = {"ts": beat["ts"] + 60, "lang": "CSS"}
+    assert aggregate([beat, later], 5) == {"TypeScript": 30, "Python": 30}
+    assert list(daily_totals([beat, later], 5).values()) == [
+        {"TypeScript": 30, "Python": 30}
+    ]
+
+
+def test_codex_hook_ignores_shell_and_invalid_patches(home, run_hook):
+    run_hook(payload(tool="Bash", tool_input={"command": "cat secret.py"}))
+    run_hook(payload(tool="apply_patch", tool_input={"command": "*** Add File: x.py"}))
+    assert heartbeat_lines(home) == []
