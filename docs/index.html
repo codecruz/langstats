@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>langstats</title>
-<meta name="description" content="Language stats for Claude Code, published to your GitHub profile README.">
+<meta name="description" content="Language stats for Claude Code and Codex, published to your GitHub profile README.">
 <meta property="og:title" content="langstats">
-<meta property="og:description" content="Language stats for Claude Code, published to your GitHub profile README.">
+<meta property="og:description" content="Language stats for Claude Code and Codex, published to your GitHub profile README.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://codecruz.github.io/langstats/">
 <meta property="og:site_name" content="langstats">
@@ -15,12 +15,12 @@
 <meta property="og:image" content="https://codecruz.github.io/langstats/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="langstats: your languages, from the code Claude writes with you, shown as text bars">
+<meta property="og:image:alt" content="langstats: your languages, from the code your agent writes with you, shown as text bars">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="langstats">
-<meta name="twitter:description" content="Language stats for Claude Code, published to your GitHub profile README.">
+<meta name="twitter:description" content="Language stats for Claude Code and Codex, published to your GitHub profile README.">
 <meta name="twitter:image" content="https://codecruz.github.io/langstats/assets/og-image.png">
-<meta name="twitter:image:alt" content="langstats: your languages, from the code Claude writes with you, shown as text bars">
+<meta name="twitter:image:alt" content="langstats: your languages, from the code your agent writes with you, shown as text bars">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://codecruz.github.io/langstats/">
@@ -130,6 +130,18 @@
   footer { padding: 48px 0 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); margin-top: 48px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 
+  /* Claude Code / Codex switch for the install steps. */
+  .agent-tabs {
+    display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .agent-tabs button {
+    font: inherit; font-size: 15px; font-weight: 600; min-height: 38px; padding: 0 16px;
+    border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .agent-tabs button:hover { color: var(--text); }
+  .agent-tabs button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); box-shadow: 0 0 0 1px var(--accent); }
+
   @media (max-width: 560px) {
     .top nav a.hide-sm { display: none; }
     .hero { padding-top: 16px; }
@@ -151,8 +163,8 @@
   </header>
 
   <div class="hero">
-    <h1 data-i18n="hero_title">Your languages, from the code Claude writes with you</h1>
-    <p data-i18n="hero_text">langstats is a Claude Code plugin. It records the programming languages Claude reads and edits while it works for you, and turns them into a block of text bars for your GitHub profile README.</p>
+    <h1 data-i18n="hero_title">Your languages, from the code your agent writes with you</h1>
+    <p data-i18n="hero_text">langstats is a plugin for Claude Code and Codex. It records the programming languages the agent works in while it works for you, and turns them into a block of text bars for your GitHub profile README.</p>
     <div class="cta">
       <a class="btn primary" href="#install" data-i18n="cta_install">Install it</a>
       <a class="btn" id="readme-link" href="https://github.com/codecruz/langstats#readme" data-i18n="cta_docs">Read the docs</a>
@@ -164,7 +176,7 @@
     <pre class="block" id="block"></pre>
     <div class="demo-foot"><span data-i18n="demo_foot">Choose it in Claude Code with</span> <code id="style-cmd">/langstats:style bars</code></div>
   </div>
-  <p class="note" data-i18n="measures"><strong>What it measures:</strong> the time Claude spends working in each language. It does not measure the time you spend typing in your own editor.</p>
+  <p class="note" data-i18n="measures"><strong>What it measures:</strong> the time Claude Code or Codex spends working in each language. It does not measure the time you spend typing in your own editor.</p>
 
   <section>
     <h2 data-i18n="features_title">Why langstats</h2>
@@ -178,8 +190,8 @@
         <p data-i18n="f2_p">Connected, it updates your README by itself. Not connected, it gives you the block to paste by hand.</p>
       </div>
       <div class="card feature">
-        <h3 data-i18n="f3_t">Does not slow Claude down</h3>
-        <p data-i18n="f3_p">The hook is asynchronous, takes about 25 ms, and never touches the network or git.</p>
+        <h3 data-i18n="f3_t">Does not slow the agent down</h3>
+        <p data-i18n="f3_p">The hook takes about 25 ms and never touches the network or git.</p>
       </div>
       <div class="card feature">
         <h3 data-i18n="f4_t">Your own style</h3>
@@ -198,7 +210,11 @@
 
   <section id="install">
     <h2 data-i18n="install_title">Get started</h2>
-    <ol class="steps">
+    <div class="agent-tabs" role="group" aria-label="Agent">
+      <button type="button" data-agent="claude" aria-pressed="true">Claude Code</button>
+      <button type="button" data-agent="codex" aria-pressed="false">Codex</button>
+    </div>
+    <ol class="steps" data-agent-steps="claude">
       <li>
         <p data-i18n="s1">Install the plugin. In Claude Code:</p>
         <pre class="cmd">/plugin marketplace add codecruz/plugins
@@ -218,6 +234,22 @@
         <pre class="cmd">/langstats:publish</pre>
       </li>
     </ol>
+    <ol class="steps" data-agent-steps="codex" hidden>
+      <li>
+        <p data-i18n="c1">Install the plugin from the shared marketplace. In a terminal, with the Codex CLI:</p>
+        <pre class="cmd">codex plugin marketplace add codecruz/plugins
+codex plugin add langstats@codecruz</pre>
+        <p class="note" data-i18n="c1_note">Then review and trust the plugin hooks in <code>/hooks</code>. On Windows, the hooks need <code>python</code> on your PATH.</p>
+      </li>
+      <li>
+        <p data-i18n="c2">Ask the skill to set it up. It detects whether GitHub is connected and asks a few questions.</p>
+        <pre class="cmd">$langstats:langstats</pre>
+      </li>
+      <li>
+        <p data-i18n="c3">Work as usual. Use the same skill to check your stats or publish them to your README.</p>
+        <p class="note" data-i18n="c3_note">Codex records the edits it makes with <code>apply_patch</code>; reads and edits from the terminal are not counted. If you also use Claude Code, both share the same data and the stats add up.</p>
+      </li>
+    </ol>
   </section>
 
   <section id="privacy">
@@ -233,7 +265,7 @@
 
 <footer>
   <div class="wrap">
-    <span data-i18n="footer_license">MIT license · Made for Claude Code</span>
+    <span data-i18n="footer_license">MIT license · Made for Claude Code and Codex</span>
     <span><a href="https://github.com/codecruz/langstats">github.com/codecruz/langstats</a></span>
   </div>
 </footer>
@@ -293,19 +325,19 @@
   var ES = {
     nav_install: "Instalar",
     nav_privacy: "Privacidad",
-    hero_title: "Tus lenguajes, a partir del código que Claude escribe contigo",
-    hero_text: "langstats es un plugin de Claude Code. Registra los lenguajes de programación que Claude lee y edita mientras trabaja para ti, y los convierte en un bloque de barras de texto para el README de tu perfil de GitHub.",
+    hero_title: "Tus lenguajes, a partir del código que tu agente escribe contigo",
+    hero_text: "langstats es un plugin para Claude Code y Codex. Registra los lenguajes de programación en los que trabaja el agente mientras trabaja para ti, y los convierte en un bloque de barras de texto para el README de tu perfil de GitHub.",
     cta_install: "Instálalo",
     cta_docs: "Lee la documentación",
     demo_foot: "Elígelo en Claude Code con",
-    measures: "<strong>Qué mide:</strong> el tiempo que <strong>Claude</strong> pasa trabajando en cada lenguaje. No mide el tiempo que tú pasas escribiendo en tu propio editor.",
+    measures: "<strong>Qué mide:</strong> el tiempo que <strong>Claude Code o Codex</strong> pasan trabajando en cada lenguaje. No mide el tiempo que tú pasas escribiendo en tu propio editor.",
     features_title: "Por qué langstats",
     f1_t: "Solo código de verdad",
     f1_p: "Las capturas, los PDF y los binarios nunca se registran. Los formatos de datos, configuración y texto (Markdown, JSON, YAML…) quedan fuera por defecto.",
     f2_t: "GitHub es opcional",
     f2_p: "Conectado, actualiza tu README solo. Sin conectar, te da el bloque para pegarlo a mano.",
-    f3_t: "No ralentiza a Claude",
-    f3_p: "El hook es asíncrono, tarda unos 25 ms y nunca usa la red ni git.",
+    f3_t: "No ralentiza al agente",
+    f3_p: "El hook tarda unos 25 ms y nunca usa la red ni git.",
     f4_t: "Tu propio estilo",
     f4_p: "Barras, flores 🌸, cohetes 🚀, corazones 💖, lunas 🌕 o los símbolos que quieras.",
     f5_t: "Varios ordenadores",
@@ -318,12 +350,17 @@
     s2: "Ejecuta la configuración guiada. Detecta si GitHub está conectado y te hace unas pocas preguntas.",
     s3: "Trabaja como siempre. Consulta tus estadísticas cuando quieras:",
     s4: "Publica en tu README, o deja que se publique solo:",
+    c1: "Instala el plugin desde el catálogo compartido. En una terminal, con la CLI de Codex:",
+    c1_note: "Después revisa y acepta los hooks del plugin en <code>/hooks</code>. En Windows, los hooks necesitan <code>python</code> en el PATH.",
+    c2: "Pide a la skill que lo configure. Detecta si GitHub está conectado y te hace unas pocas preguntas.",
+    c3: "Trabaja como siempre. Usa la misma skill para consultar tus estadísticas o publicarlas en tu README.",
+    c3_note: "Codex registra las ediciones que hace con <code>apply_patch</code>; las lecturas y ediciones por terminal no cuentan. Si también usas Claude Code, los dos comparten los mismos datos y las estadísticas se suman.",
     privacy_title: "Privacidad",
     p1: "Todo se queda en tu ordenador, en <code>~/.claude/langstats/</code>.",
     p2: "Cada registro guarda la hora, el lenguaje y el nombre de la carpeta del proyecto. <strong>Nunca se guardan rutas ni contenido de archivos.</strong>",
     p3: "Al publicar, solo el bloque de estadísticas va a tu repositorio: nombres de lenguajes y porcentajes, sin tiempos.",
     p4: "En modo manual, o mientras GitHub no está conectado, no se envía nada.",
-    footer_license: "Licencia MIT · Hecho para Claude Code"
+    footer_license: "Licencia MIT · Hecho para Claude Code y Codex"
   };
   var EN = {};
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
@@ -344,6 +381,22 @@
       : "https://github.com/codecruz/langstats#readme";
     try { localStorage.setItem("langstats-lang", lang); } catch (e) {}
   }
+  // Install steps for Claude Code or Codex; the choice is remembered.
+  var agentButtons = Array.prototype.slice.call(document.querySelectorAll("[data-agent]"));
+  function setAgent(agent) {
+    agentButtons.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.agent === agent ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-agent-steps]"), function (ol) {
+      ol.hidden = ol.dataset.agentSteps !== agent;
+    });
+    try { localStorage.setItem("langstats-agent", agent); } catch (e) {}
+  }
+  agentButtons.forEach(function (b) {
+    b.addEventListener("click", function () { setAgent(b.dataset.agent); });
+  });
+  var savedAgent = null;
+  try { savedAgent = localStorage.getItem("langstats-agent"); } catch (e) {}
+  if (savedAgent === "codex") setAgent("codex");
+
   var saved = null;
   try { saved = localStorage.getItem("langstats-lang"); } catch (e) {}
   var initial = saved || (/^es\b/i.test(navigator.language || "") ? "es" : "en");

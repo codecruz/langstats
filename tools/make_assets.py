@@ -25,8 +25,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from langstats import make_bar  # noqa: E402
 
 ROWS = [("Python", 41.62), ("TypeScript", 24.10), ("Go", 14.35), ("PHP", 9.80), ("Rust", 6.03)]
-TITLE = "Your languages, from the code Claude writes with you"
-SUBTITLE = "A Claude Code plugin that turns them into text bars for your GitHub profile README."
+TITLE = "Your languages, from the code your agent writes with you"
+SUBTITLE = "A Claude Code and Codex plugin that turns them into text bars for your GitHub profile README."
 URL = "codecruz.github.io/langstats"
 
 # The same palette as docs/index.html (light theme).
