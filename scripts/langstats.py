@@ -534,7 +534,7 @@ def codex_patch_paths(command: Any) -> list[str]:
     for line in lines[1:-1]:
         for prefix in prefixes:
             if line.startswith(prefix):
-                path = line[len(prefix):].strip()
+                path = line[len(prefix) :].strip()
                 if path:
                     paths.append(path)
                 break
